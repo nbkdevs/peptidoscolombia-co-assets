@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuaderno de Lotes de Laboratorio</title>
+<meta name="description" content="Bilingual offline notebook for receiving laboratory sample lots, comparing certificates of analysis, and tracking inventory and expiry dates.">
+<link rel="canonical" href="https://nbkdevs.github.io/cuaderno-lotes-laboratorio-andes/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f1;color:#173a3a;font:16px/1.5 system-ui,-apple-system,sans-serif}
+header{background:#153f40;color:white;padding:30px 20px}header>div,main,footer{max-width:1120px;margin:auto}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}h1{margin:0 0 10px;font-size:clamp(28px,4vw,42px);line-height:1.15}
+header p{margin:0;max-width:760px;color:#dcece6}main{padding:22px 20px;display:grid;gap:20px}
+section{background:white;border:1px solid #d5e2dc;border-radius:14px;padding:22px}h2{margin:0 0 14px;font-size:21px}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}label{display:block;font-size:13px;font-weight:600;color:#45635f}
+input,select{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid #b6c9c1;border-radius:7px;background:white;color:#173a3a;font-family:inherit;font-size:14px}
+button{font:inherit;font-size:14px;font-weight:600;border:1px solid #155e59;background:white;color:#155e59;border-radius:7px;padding:8px 12px;cursor:pointer}
+button.primary{background:#155e59;color:white}button:disabled{opacity:.45;cursor:default}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{padding:16px 18px;background:#e5efea;border-radius:12px}.stat strong{display:block;font-size:27px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid #d5e2dc;vertical-align:top}
+.flag{color:#9a3412;font-weight:600}.ok{color:#166534;font-weight:600}.small{font-size:13px;color:#516765}
+td button{padding:4px 8px;margin:2px}.filters{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:14px}
+footer{padding:0 20px 36px;color:#516765;font-size:14px}a{color:#155e59}
+@media(max-width:760px){.fields,.stats{grid-template-columns:repeat(2,1fr)}}
+@media print{.noprint,form,.filters,.actions,.edit,header button,header{display:none!important}body{background:white}section{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header><div><div class="top"><div>
+<h1 data-k="title">Laboratory Lot Notebook</h1>
+<p data-k="intro">Register incoming research samples, compare vial labels with certificates of analysis, and track remaining vials and expiry dates.</p>
+</div><button type="button" id="lang">Español</button></div></div></header>
+<main>
+<div class="stats" id="stats"></div>
+<section class="noprint"><h2 data-k="receive">Receive a lot</h2>
+<form id="form"><div class="fields" id="fields"></div>
+<div class="actions"><button class="primary" type="submit" data-k="save">Save lot</button><span id="message" role="status" class="small"></span></div>
+</form></section>
+<section><h2 data-k="inventory">Inventory</h2>
+<div class="filters"><input id="search" aria-label="Search"><select id="filter" aria-label="Filter"><option value="all"></option><option value="ok"></option><option value="issues"></option></select></div>
+<div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+<div class="actions">
+<button type="button" id="json" data-k="backup">Download JSON backup</button>
+<button type="button" id="csv" data-k="csv">Export CSV</button>
+<button type="button" id="print" data-k="print">Print report</button>
+<label><span data-k="restore">Restore JSON backup</span><input id="import" type="file" accept="application/json,.json"></label>
+</div></section>
+<section><h2 data-k="guide">How records are checked</h2>
+<p data-k="guide1"></p><p data-k="guide2"></p>
+<p id="reference">For an overview of documented research materials, see <a href="https://www.peptidoscolombia.co/">laboratory-tested peptides in Colombia</a>.</p>
+</section></main>
+<footer><p>For laboratory research use only. Not medical advice.</p><p lang="es">Solo para uso en laboratorio e investigación. No es consejo médico.</p></footer>
+<script>
+(function(){
+"use strict";
+const KEY="andes-laboratory-lot-notebook-v1";
+const D={
+title:["Laboratory Lot Notebook","Cuaderno de Lotes de Laboratorio"],
+intro:["Register incoming research samples, compare vial labels with certificates of analysis, and track remaining vials and expiry dates.","Registre muestras de investigación, compare las etiquetas de los viales con los certificados de análisis y controle los viales restantes y las fechas de vencimiento."],
+receive:["Receive a lot","Recibir un lote"],sample:["Sample name","Nombre de la muestra"],label:["Batch on vial label","Lote en la etiqueta del vial"],
+coa:["Batch on certificate","Lote en el certificado"],location:["Storage location","Ubicación de almacenamiento"],quantity:["Number of vials","Número de viales"],
+purity:["HPLC purity (%)","Pureza HPLC (%)"],minpurity:["Required purity (%)","Pureza requerida (%)"],expiry:["Expiry or retest date","Fecha de vencimiento o reanálisis"],
+expected:["Expected molecular mass (Da)","Masa molecular esperada (Da)"],observed:["Observed molecular mass (Da)","Masa molecular observada (Da)"],
+tolerance:["Mass tolerance (Da)","Tolerancia de masa (Da)"],received:["Received date","Fecha de recepción"],save:["Save lot","Guardar lote"],
+inventory:["Inventory","Inventario"],backup:["Download JSON backup","Descargar copia JSON"],csv:["Export CSV","Exportar CSV"],print:["Print report","Imprimir informe"],
+restore:["Restore JSON backup","Restaurar copia JSON"],guide:["How records are checked","Cómo se revisan los registros"],
+guide1:["The batch on the vial is compared with the batch on its certificate, ignoring letter case and surrounding spaces. HPLC purity must meet your chosen threshold, and the difference between expected and observed molecular mass must be within your tolerance. Expiry dates are flagged 30 days in advance.","El lote del vial se compara con el lote del certificado, sin distinguir mayúsculas ni espacios al inicio o al final. La pureza HPLC debe alcanzar el umbral elegido y la diferencia entre la masa molecular esperada y la observada debe estar dentro de la tolerancia. Los vencimientos se señalan con 30 días de anticipación."],
+guide2:["Records are stored only in this browser. Download a JSON backup regularly, because clearing browser data removes them. Follow the storage and retesting instructions supplied with each material.","Los registros se guardan solo en este navegador. Descargue una copia JSON periódicamente, ya que borrar los datos del navegador los elimina. Siga las instrucciones de almacenamiento y reanálisis de cada material."],
+total:["Total lots","Lotes totales"],vials:["Remaining vials","Viales restantes"],all:["All lots","Todos los lotes"],ok:["No issues","Sin observaciones"],
+issues:["Needs attention","Requieren atención"],soon:["Expired or due in 30 days","Vencidos o en 30 días"],actions:["Actions","Acciones"],status:["Review","Revisión"],
+use:["Use 1 vial","Usar 1 vial"],remove:["Delete","Eliminar"],missing:["Certificate missing","Falta certificado"],mismatch:["Batch mismatch","Lote no coincide"],
+low:["Purity below threshold","Pureza inferior al umbral"],mass:["Mass outside tolerance","Masa fuera de tolerancia"],expired:["Expired","Vencido"],
+near:["Expires within 30 days","Vence en 30 días"],emptyV:["No vials remaining","Sin viales"],empty:["No lots to display.","No hay lotes para mostrar."],
+saved:["Lot saved.","Lote guardado."],duplicate:["This sample and batch are already registered.","Esta muestra y este lote ya están registrados."],
+invalid:["Check the dates and values. The expiry date cannot precede the received date.","Revise las fechas y los valores. El vencimiento no puede ser anterior a la recepción."],
+storage:["Browser storage is unavailable. Download a backup before closing.","El almacenamiento del navegador no está disponible. Descargue una copia antes de cerrar."],
+confirm:["Delete this lot?","¿Eliminar este lote?"],confirmRestore:["Replace the current inventory with this backup?","¿Reemplazar el inventario actual con esta copia?"],
+restored:["Backup restored.","Copia restaurada."],badImport:["Invalid backup file.","Archivo de copia no válido."],
+search:["Search samples, batches or locations","Buscar muestras, lotes o ubicaciones"]
+};
+let lang=(navigator.language||"").toLowerCase().startsWith("es")?1:0,lots=[];
+const $=id=>document.getElementById(id),t=k=>D[k][lang];
+const form=$("form"),message=$("message"),search=$("search"),filter=$("filter");
+const spec=[["sample","text",""],["label","text",""],["coa","text",""],["location","text",""],["quantity","number","1"],["purity","number",""],["minpurity","number","98"],["expiry","date",""],["expected","number",""],["observed","number",""],["tolerance","number","1"],["received","date",""]];
+const texts=["sample","label","coa","location","expiry","received"];
+const nums=["quantity","purity","minpurity","expected","observed","tolerance"];
+function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+spec.forEach(([k,type,def])=>{
+const lab=el("label"),span=el("span"),input=el("input");
+span.dataset.k=k;input.name=k;input.type=type;input.defaultValue=def;
+input.required=!(k==="coa"||k==="location");
+if(type==="number"){input.min=k==="quantity"?"1":"0";input.step=k==="quantity"?"1":"any";if(k==="purity"||k==="minpurity")input.max="100";}
+if(type==="text")input.maxLength=100;
+lab.append(span,input);$("fields").append(lab);
+});
+const norm=s=>String(s).trim().toLowerCase();
+function validDate(s){return typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;}
+function clean(o){
+if(!o||typeof o!=="object")throw Error("invalid");
+const r={};
+texts.forEach(k=>{if(typeof o[k]!=="string")throw Error("invalid");r[k]=o[k].trim();});
+nums.forEach(k=>{if(o[k]===""||o[k]==null)throw Error("invalid");r[k]=Number(o[k]);if(!Number.isFinite(r[k]))throw Error("invalid");});
+if(!r.sample||!r.label||!validDate(r.expiry)||!validDate(r.received)||r.expiry<r.received||!Number.isInteger(r.quantity)||r.quantity<0||r.purity<0||r.purity>100||r.minpurity<0||r.minpurity>100||r.expected<=0||r.observed<=0||r.tolerance<0)throw Error("invalid");
+return r;
+}
+const key=r=>JSON.stringify([norm(r.sample),norm(r.label)]);
+function validate(a){if(!Array.isArray(a))throw Error("invalid");const b=a.map(clean);if(new Set(b.map(key)).size!==b.length)throw Error("duplicate");return b;}
+function days(r){return Math.round((Date.parse(r.expiry+"T00:00:00Z")-Date.parse(today()+"T00:00:00Z"))/86400000);}
+function issues(r){
+const a=[];if(!r.coa)a.push("missing");else if(norm(r.label)!==norm(r.coa))a.push("mismatch");
+if(r.purity<r.minpurity)a.push("low");if(Math.abs(r.observed-r.expected)>r.tolerance+1e-9)a.push("mass");
+if(days(r)<0)a.push("expired");else if(days(r)<=30)a.push("near");if(r.quantity===0)a.push("emptyV");return a;
+}
+try{const raw=localStorage.getItem(KEY);if(raw)lots=validate(JSON.parse(raw));}catch(e){message.textContent=t("storage");}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(lots));return true;}catch(e){message.textContent=t("storage");return false;}}
+function btn(k,fn,disabled){const b=el("button",t(k));b.type="button";b.disabled=!!disabled;b.onclick=fn;return b;}
+function render(){
+document.documentElement.lang=lang?"es":"en";
+document.querySelectorAll("[data-k]").forEach(e=>e.textContent=t(e.dataset.k));
+$("lang").textContent=lang?"English":"Español";search.placeholder=t("search");
+Array.from(filter.options).forEach(o=>o.textContent=t(o.value));
+const a=el("a",lang?"péptidos para laboratorio en Colombia":"laboratory-tested peptides in Colombia");
+a.href="https://www.peptidoscolombia.co/";
+$("reference").replaceChildren(document.createTextNode(lang?"Para conocer materiales de investigación documentados, consulte ":"For an overview of documented research materials, see "),a,document.createTextNode("."));
+$("stats").replaceChildren();
+[["total",lots.length],["vials",lots.reduce((s,r)=>s+r.quantity,0)],["issues",lots.filter(r=>issues(r).length).length],["soon",lots.filter(r=>days(r)<=30).length]].forEach(([k,v])=>{
+const d=el("div",undefined,"stat");d.append(el("strong",String(v)),el("span",t(k)));$("stats").append(d);});
+$("head").replaceChildren();
+["sample","label","location","vials","purity","expiry","status","actions"].forEach(k=>$("head").append(el("th",t(k),k==="actions"?"edit":"")));
+$("body").replaceChildren();const q=norm(search.value);
+const visible=lots.filter(r=>{const n=issues(r).length;return(!q||norm([r.sample,r.label,r.coa,r.location].join(" ")).includes(q))&&(filter.value==="all"||(filter.value==="ok"?n===0:n>0));}).sort((a,b)=>a.expiry.localeCompare(b.expiry));
+if(!visible.length){const tr=el("tr"),td=el("td",t("empty"));td.colSpan=8;tr.append(td);$("body").append(tr);}
+visible.forEach(r=>{
+const tr=el("tr"),p=issues(r);
+[r.sample,r.label,r.location,String(r.quantity),r.purity+" %",r.expiry].forEach(v=>tr.append(el("td",v)));
+const st=el("td",p.length?p.map(t).join("; "):t("ok"),p.length?"flag":"ok"),delta=r.observed-r.expected;
+st.append(el("div","Δ "+Number(delta.toFixed(4))+" Da ("+Number((Math.abs(delta)/r.expected*1e6).toFixed(1))+" ppm)","small"));
+const ac=el("td",undefined,"edit");
+ac.append(btn("use",()=>{r.quantity--;persist();render();},r.quantity===0),btn("remove",()=>{if(confirm(t("confirm"))){lots=lots.filter(x=>x!==r);persist();render();}}));
+tr.append(st,ac);$("body").append(tr);});
+}
+function reset(){form.reset();form.elements.received.value=today();}
+form.addEventListener("submit",e=>{
+e.preventDefault();
+try{const r=clean(Object.fromEntries(new FormData(form)));if(r.quantity<1)throw Error("invalid");
+if(lots.some(x=>key(x)===key(r))){message.textContent=t("duplicate");return;}
+lots.push(r);if(persist())message.textContent=t("saved");reset();render();
+}catch(err){message.textContent=t("invalid");}
+});
+function download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type}));const a=el("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+$("json").onclick=()=>download("laboratory-lots.json",JSON.stringify(lots,null,2),"application/json");
+$("csv").onclick=()=>{
+const keys=texts.concat(nums);
+const cell=v=>{let s=String(v);if(typeof v==="string"&&/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+const rows=[[...keys,"review"]].concat(lots.map(r=>keys.map(k=>String(r[k])).concat(issues(r).map(t).join("; ")||t("ok"))));
+download("laboratory-lots.csv","\uFEFF"+rows.map(r=>r.map(cell).join(",")).join("\r\n"),"text/csv;charset=utf-8");
+};
+$("print").onclick=()=>window.print();
+$("import").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+try{const data=validate(JSON.parse(await f.text()));if(confirm(t("confirmRestore"))){lots=data;if(persist())message.textContent=t("restored");render();}}
+catch(err){message.textContent=t("badImport");}e.target.value="";};
+$("lang").onclick=()=>{lang=1-lang;render();};search.oninput=render;filter.onchange=render;
+reset();render();
+})();
+<\/script>
+</body>
+</html>

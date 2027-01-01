@@ -1,0 +1,83 @@
+{
+  "manifest_version": 3,
+  "name": "Sage Laboratory Desk",
+  "version": "1.0.0",
+  "description": "A calm sage, deep teal and warm ivory color theme inspired by a well-organized laboratory workspace.",
+  "homepage_url": "https://www.peptidoscolombia.co/",
+  "theme": {
+    "colors": {
+      "frame": [
+        21,
+        63,
+        64
+      ],
+      "frame_inactive": [
+        49,
+        83,
+        81
+      ],
+      "toolbar": [
+        244,
+        246,
+        237
+      ],
+      "tab_text": [
+        255,
+        255,
+        255
+      ],
+      "tab_background_text": [
+        222,
+        235,
+        226
+      ],
+      "background_tab": [
+        36,
+        82,
+        80
+      ],
+      "background_tab_inactive": [
+        57,
+        94,
+        88
+      ],
+      "bookmark_text": [
+        27,
+        61,
+        58
+      ],
+      "ntp_background": [
+        240,
+        243,
+        232
+      ],
+      "ntp_text": [
+        23,
+        58,
+        58
+      ],
+      "ntp_link": [
+        21,
+        94,
+        89
+      ],
+      "ntp_section": [
+        229,
+        239,
+        230
+      ],
+      "button_background": [
+        224,
+        233,
+        222
+      ]
+    },
+    "images": {
+      "theme_ntp_background": "images/background.png"
+    },
+    "properties": {
+      "ntp_background_alignment": "bottom",
+      "ntp_background_repeat": "no-repeat"
+    }
+  }
+}

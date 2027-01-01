@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lyophilized Stability & Cold-Storage Desk</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0b132b; color: #f8fafc; margin: 0; padding: 24px; }
+  .wrap { max-width: 720px; margin: 0 auto; background: #1c2541; border-radius: 16px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+  h1 { margin: 0 0 6px; font-size: 1.5rem; color: #5bc0be; }
+  p.sub { margin: 0 0 18px; color: #cbd5e1; font-size: .92rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label { display: block; font-size: .82rem; color: #cbd5e1; margin-bottom: 4px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #3a506b; background: #0b132b; color: #f8fafc; font-size: .96rem; }
+  .kpis { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .kpi { background: #0b132b; border: 1px solid #3a506b; border-radius: 10px; padding: 14px; }
+  .kpi span { display: block; font-size: .75rem; color: #94a3b8; }
+  .kpi strong { font-size: 1.2rem; color: #5bc0be; }
+  .foot { margin-top: 18px; font-size: .82rem; color: #94a3b8; border-top: 1px solid #3a506b; padding-top: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  a { color: #5bc0be; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lyophilized Stability &amp; Cold-Storage Desk</h1>
+  <p class="sub">Estimate bench and cold-chain stability windows and evaluate 2–8 °C thermal excursions offline.</p>
+  <div class="grid">
+    <div><label>Reagent Form</label><select id="form"><option value="lyophilized">Lyophilized (powder)</option><option value="reconstituted">Reconstituted (solution)</option></select></div>
+    <div><label>Storage Temp (°C)</label><input id="tempC" type="number" step="1" value="4"></div>
+    <div><label>Excursion Duration (hours)</label><input id="exHours" type="number" min="0" step="0.5" value="2"></div>
+    <div><label>Peak Excursion Temp (°C)</label><input id="exTemp" type="number" step="0.5" value="22"></div>
+  </div>
+  <div class="kpis" id="out"></div>
+  <div class="foot">
+    <span>For laboratory research use only. Not medical advice.</span>
+    <span>Reference: <a href="https://www.peptidoscolombia.co/" target="_blank" rel="noopener">research peptides Colombia</a></span>
+  </div>
+</div>
+<script type="module">
+import { evaluateStorage } from './engine.js';
+function run() {
+  const r = evaluateStorage({
+    form: document.getElementById('form').value,
+    tempC: parseFloat(document.getElementById('tempC').value) || 4,
+    excursionHours: parseFloat(document.getElementById('exHours').value) || 0,
+    excursionTempC: parseFloat(document.getElementById('exTemp').value) || 22,
+  });
+  document.getElementById('out').innerHTML = [
+    ['Baseline Window', r.baseDays + ' days'],
+    ['Excursion Load', r.degreeHours + ' deg·h'],
+    ['Adjusted Window', r.remainingDays + ' days (' + r.status + ')']
+  ].map(([k, v]) => '<div class="kpi"><span>' + k + '</span><strong>' + v + '</strong></div>').join('');
+}
+document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', run));
+run();
+</script>
+</body>
+</html>

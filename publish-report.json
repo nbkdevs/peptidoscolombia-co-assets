@@ -1,0 +1,37 @@
+{
+  "github": {
+    "vial-aliquot-planner": {
+      "ok": true,
+      "url": "https://github.com/nbkdevs/vial-aliquot-planner",
+      "out": "branch 'main' set up to track 'origin/main'.\n\nTo https://github.com/nbkdevs/vial-aliquot-planner.git\n * [new branch]      main -> main"
+    },
+    "lyophilized-stability-desk": {
+      "ok": true,
+      "url": "https://github.com/nbkdevs/lyophilized-stability-desk",
+      "out": "branch 'main' set up to track 'origin/main'.\n\nTo https://github.com/nbkdevs/lyophilized-stability-desk.git\n * [new branch]      main -> main"
+    }
+  },
+  "cli": {
+    "npm": {
+      "ok": true,
+      "url": "https://www.npmjs.com/package/vial-aliquot-planner",
+      "out": "c67f6e2841bbc75eeddc8c\nnpm notice integrity: sha512-Z9PLFhFDRuim4[...]uChOikbX5TxVQ==\nnpm notice total files: 5\nnpm notice\nnpm notice Publishing to https://registry.npmjs.org/ with tag latest and public access\nnpm notice Your package is being processed and may take a few minutes to become available."
+    },
+    "pypi": {
+      "ok": true,
+      "url": "https://pypi.org/project/vial-aliquot-planner/",
+      "out": "Uploading vial_aliquot_planner-1.0.0-py3-none-any.whl\n100% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.0/8.0 kB • 00:00 • ?\n\nUploading vial_aliquot_planner-1.0.0.tar.gz\n100% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.5/7.5 kB • 00:00 • ?\n\n\nView at:\nhttps://pypi.org/project/vial-aliquot-planner/1.0.0/"
+    },
+    "go": {
+      "ok": true,
+      "url": "https://pkg.go.dev/github.com/nbkdevs/vial-aliquot-planner",
+      "out": "github.com/nbkdevs/vial-aliquot-planner v1.0.0"
+    },
+    "hf": {
+      "ok": false,
+      "url": "https://huggingface.co/spaces/iamnazzal/lyophilized-stability-desk",
+      "out": "Invalid metadata in README.md.\n- \"colorTo\" must be one of [red, yellow, green, blue, indigo, purple, pink, gray]"
+    }
+  },
+  "derived": {}
+}

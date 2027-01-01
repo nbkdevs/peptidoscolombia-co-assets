@@ -1,0 +1,30 @@
+{
+  "name": "coa-purity-auditor",
+  "displayName": "COA Purity & Lot Record Auditor",
+  "description": "Audit laboratory COA HPLC purity, MS mass deviation (Da/ppm), and net content right inside VS Code.",
+  "version": "1.0.0",
+  "publisher": "nbkdevs",
+  "license": "MIT",
+  "homepage": "https://www.peptidoscolombia.co/lab-tests-coa-results/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nbkdevs/coa-purity-auditor"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Data Science"
+  ],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "coaPurityAuditor.auditLot",
+        "title": "COA Auditor: Audit HPLC/MS Lot Record"
+      }
+    ]
+  }
+}

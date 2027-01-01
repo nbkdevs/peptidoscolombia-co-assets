@@ -1,0 +1,11 @@
+name: coa_purity_auditor
+description: Offline laboratory COA HPLC purity, MS mass-error (Da/ppm), and net-content lot record auditor.
+version: 1.0.0
+homepage: https://www.peptidoscolombia.co/lab-tests-coa-results/
+repository: https://github.com/nbkdevs/coa-purity-auditor
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dev_dependencies:
+  test: ^1.25.0

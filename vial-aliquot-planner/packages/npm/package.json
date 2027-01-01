@@ -1,0 +1,37 @@
+{
+  "name": "vial-aliquot-planner",
+  "version": "1.0.0",
+  "description": "Offline laboratory vial reconstitution, micro-aliquot splitting, and serial dilution planner.",
+  "main": "index.js",
+  "bin": {
+    "vial-aliquot-planner": "cli.js"
+  },
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "laboratory",
+    "reagent",
+    "aliquot",
+    "dilution",
+    "reconstitution",
+    "chemistry",
+    "vial"
+  ],
+  "author": "NBK Devs",
+  "license": "MIT",
+  "homepage": "https://www.peptidoscolombia.co/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nbkdevs/vial-aliquot-planner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nbkdevs/vial-aliquot-planner/issues"
+  },
+  "files": [
+    "index.js",
+    "cli.js",
+    "README.md",
+    "LICENSE"
+  ]
+}
